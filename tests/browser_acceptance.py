@@ -1,7 +1,5 @@
-"""Optional: python tests/browser_acceptance.py. Requires Playwright + Chromium.
-Uses a temporary synthetic database. Never edits personal learning records.
-"""
-import sys,threading,tempfile,json,os,shutil
+"""Run Playwright acceptance against a temporary synthetic database."""
+import sys,threading,tempfile,os,shutil
 from pathlib import Path
 from http.server import ThreadingHTTPServer
 ROOT=Path(__file__).resolve().parents[1]
@@ -12,6 +10,8 @@ from demo import seed
 from playwright.sync_api import sync_playwright
 
 def main():
+    output = ROOT / '.als-artifacts' / 'browser'
+    output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as d:
         db=Path(d)/'demo.db';store=Store(db);seed(store)
         server=ThreadingHTTPServer(('127.0.0.1',0),handler(db));thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
@@ -21,7 +21,7 @@ def main():
                 browser=p.chromium.launch(headless=True,**({'executable_path':executable} if executable else {}))
                 page=browser.new_page(viewport={'width':1500,'height':1100});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
                 page.goto(f'http://127.0.0.1:{server.server_port}');page.wait_for_selector('.cards')
-                page.screenshot(path=str(ROOT/'assets/dashboard-overview.png'),full_page=True)
+                page.screenshot(path=str(output/'dashboard-overview.png'),full_page=True)
                 for tab in ['知识图谱','自适应路径','学习诊断','测评记录','复习中心','学习档案']:
                     page.get_by_role('button',name=tab,exact=True).click();assert page.locator('#view .panel').count()
                 page.get_by_role('button',name='知识图谱',exact=True).click()
@@ -42,13 +42,13 @@ def main():
                 page.locator('#target').select_option('stationary');page.get_by_role('button',name='知识图谱',exact=True).click()
                 page.wait_for_function("document.querySelectorAll('svg .node').length===7")
                 assert page.locator('svg.graph line').count()==8
-                page.screenshot(path=str(ROOT/'assets/dashboard-quantum-graph.png'),full_page=True)
+                page.screenshot(path=str(output/'dashboard-quantum-graph.png'),full_page=True)
                 page.get_by_role('button',name='自适应路径',exact=True).click()
                 page.wait_for_function("document.querySelector('#view').textContent.includes('波函数与概率')")
-                page.screenshot(path=str(ROOT/'assets/dashboard-path.png'),full_page=True)
+                page.screenshot(path=str(output/'dashboard-path.png'),full_page=True)
                 page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
                 assert not errors,errors
-                (ROOT/'docs/browser-report.txt').write_text('PASS: seven views; SVG edges/nodes; zoom; node goal selection; 5-minute budget; automatic SQLite assessment refresh; quantum advanced path; mobile 390px without horizontal overflow; no pageerror events.\nScreenshots use freshly executed synthetic Demo evidence, NOT human learning data.\n',encoding='utf-8')
+                (output/'browser-report.txt').write_text('PASS: seven views; SVG edges/nodes; zoom; node goal selection; 5-minute budget; automatic SQLite assessment refresh; quantum advanced path; mobile 390px without horizontal overflow; no pageerror events.\nScreenshots use freshly executed synthetic Demo evidence.\n',encoding='utf-8')
                 browser.close()
         finally:store.close();server.shutdown();server.server_close();thread.join()
 if __name__=='__main__':main()

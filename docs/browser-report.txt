@@ -1,2 +1,0 @@
-PASS: seven views; SVG edges/nodes; zoom; node goal selection; 5-minute budget; automatic SQLite assessment refresh; quantum advanced path; mobile 390px without horizontal overflow; no pageerror events.
-Screenshots use freshly executed synthetic Demo evidence, NOT human learning data.

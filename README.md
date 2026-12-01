@@ -1,80 +1,103 @@
-# Adaptive Learning Skill · ALS v0.2
+# ALS — Adaptive Learning Skill
 
-自适应学习引擎：以 Codex 为教学宿主，用可解释 Python 算法安排诊断、补习、测评、路径重规划与间隔复习。不需要额外购买模型 API。
+**自适应学习引擎**
 
-在 v0.1 原项目上增量开发。Windows 与真实 Codex 会话验收尚未执行；提供可直接在本机执行的验收指令。演示使用**真实运行的引擎和 SQLite，但学习者答题证据是合成数据**，不构成真实教育效果验证。
+[English](README_EN.md) · [v0.2.0](https://github.com/Lore-x723/adaptive-learning-skill/tree/v0.2.0) · [MIT](LICENSE)
 
-## Windows 一键启动
-安装 Python 3.10+ 并加入 PATH，解压后双击 `start.cmd`，或：
-```powershell
-.\start.cmd
+[![ALS tests](https://github.com/Lore-x723/adaptive-learning-skill/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Lore-x723/adaptive-learning-skill/actions/workflows/tests.yml)
+
+ALS 面向大学生自主学习。遇到较难的教材或主题时，它根据知识依赖图和已记录的答题证据，找出需要补习的前置知识，在给定时间内规划下一步，并在测评后重新规划。跨会话恢复时，学习者可以继续使用本地保存的状态和复习安排。
+
+## 核心功能
+
+| 功能 | v0.2 的实现 |
+| --- | --- |
+| Agent Skills 工作流 | Codex 按 [SKILL.md](SKILL.md) 组织资料解析、诊断、教学、逐题测评和反馈。 |
+| 资料与前置知识 | Python 提取 Markdown/TXT 行号或 PDF 文字层页码及文件哈希。Codex 基于资料拟定图谱，Python 校验有向无环图（DAG）及前置依赖。 |
+| 证据驱动的学习状态 | 按学习者和课程保存掌握度、置信度与答题历史。证据 ID 和规范化题答指纹用于重试去重，SQLite 事务原子保存事件和状态。 |
+| 路径与复习 | 根据诊断、目标、前置通过情况、到期复习和分钟预算生成路径。当前可执行任务与后续条件任务均可查看。 |
+| 本地学习工作台 | 七个视图覆盖总览、图谱、路径、诊断、测评、复习和档案。交互图谱支持缩放、平移和节点详情，工作台每五秒检查 SQLite 数据变化。 |
+
+## 项目展示
+
+截图来自实际运行的工作台，答题记录使用合成 Demo 数据。工作台界面目前为中文。
+
+**学习总览** · 查看状态和当前可执行任务。
+
+![ALS 学习总览](assets/dashboard-overview.png)
+
+**自适应学习路径** · 查看任务顺序、用时和前置条件。
+
+![ALS 自适应学习路径](assets/dashboard-path.png)
+
+**交互式知识图谱** · 查看量子力学的先修关系、掌握状态和节点详情。
+
+![ALS 量子力学知识图谱](assets/dashboard-quantum-graph.png)
+
+## 技术架构
+
+```mermaid
+flowchart LR
+    U["用户资料、目标与答题"] --> A["Codex Agent Skills 工作流"]
+    A --> L["大模型：语义提取、教学、评分"]
+    L --> P["Python：DAG 校验、状态更新、决策"]
+    P <--> S[("本地 SQLite")]
+    S --> D["只读 HTTP 工作台"]
+    P -->|"可执行任务与理由"| A
 ```
-访问 http://127.0.0.1:3000。默认创建独立 Demo 库 `~/.als/demo-v02.sqlite3`，重复运行不重复加分。端口冲突用 `.\start.cmd -Port 3001`。按 Ctrl+C 退出。
 
-真实数据模式：
-```powershell
-$env:ALS_DB = 'C:\YourData\learning.sqlite3'
-.\start.cmd -Real
-```
-不使用 `-Real` 就是演示模式。环境检测：`python scripts/doctor.py`。脚本不自动下载软件或修改全局环境，不提供 Codex 登录凭据。
+Codex 解释材料、出题并按规则给出评分证据。Python 接收结构化输入，确定性地计算掌握更新、去重、依赖顺序、时间预算和复习日期。引擎、CLI 和工作台可以独立运行，无需额外的模型 API 密钥。交互式教学需要支持 Agent Skills 且可调用本地脚本的 Codex 环境。
 
-## 跨平台快速运行
-核心仅使用标准库。PDF 的可选依赖为 pypdf。
+## 核心算法
+
+- **DAG 与规划**：校验图谱并求目标及其全部前置节点。按拓扑顺序和优先级选择任务，核验分钟预算，测评写入后重新规划。
+- **掌握度与置信度**：未评估节点保留未知状态。答题分和提示数更新掌握度，独立证据累积形成启发式置信度。当前阈值为掌握度至少 75/100 且置信度至少 0.6。
+- **证据去重**：按学习者及课程核验显式证据 ID，按节点比较 Unicode 和空白规范化后的题答指纹。同一笔事务处理并发重试和状态更新。
+- **间隔复习**：使用受 SM-2 启发的简化调度。目标依赖链上到期的前置节点会回到路径。
+
+公式、优先级和历史数据迁移规则见[算法说明](references/adaptive-algorithm.md)。
+
+## 快速开始
+
+需要 Git 和 Python 3.10+。以下为 Windows PowerShell、macOS 和 Linux 通用的 Python 入口。命令中的 `python` 可替换为系统上的 `python3`。依赖文件中的 `pypdf` 用于 PDF 支持及对应测试。
+
 ```sh
+git clone https://github.com/Lore-x723/adaptive-learning-skill.git
+cd adaptive-learning-skill
 python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
-python scripts/als.py --db demo.sqlite3 demo
-python scripts/als.py --db demo.sqlite3 check
-python dashboard/server.py --db demo.sqlite3
+python scripts/doctor.py
+python scripts/als.py --db als-demo.sqlite3 demo
+python scripts/als.py --db als-demo.sqlite3 plan demo-beginner determinants --target determinant --minutes 30
+python dashboard/server.py --db als-demo.sqlite3
 ```
 
-## 安装与调用 Skill
-在 Windows PowerShell 中，安装到已有项目：
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-skill.ps1 -ProjectPath C:\YourProject
-```
-也可把完整目录复制到 `<项目>/.agents/skills/adaptive-learning-skill`。安装脚本遇到已有目录会停止，先备份旧安装再升级；真实数据库默认在用户目录，不放在 Skill 目录。
+启动后打开 [127.0.0.1:3000](http://127.0.0.1:3000)。Windows 也可双击 `start.cmd` 或在 PowerShell 执行 `.\start.cmd`，该入口使用独立 Demo 库。自动化测试使用 `python -m unittest discover -s tests -v`。
 
-在该项目打开 Codex，使用 `/skills` 检查发现情况，必要时重启。输入：
-```text
-$adaptive-learning-skill 我是 learner-01，用本 Skill 的
-examples/linear-algebra/source.md 学习行列式，目标 determinant，有30分钟。
-请先诊断，等待我的真实回答，测评后保存证据并重新规划。
-```
-[Windows 与 Codex 完整验收指令](docs/WINDOWS-CODEX-ACCEPTANCE.md) 包含发现、触发、教学、去重、联动和重启恢复步骤，状态明确为**待本机执行**。
+**在 Codex 中使用。** 将仓库克隆到目标工作区下的 `.agents/skills/adaptive-learning-skill`，再从目标工作区打开 Codex。已有克隆的 Windows 用户可运行 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-skill.ps1 -ProjectPath <工作区路径>`。在 Codex 中输入 `$adaptive-learning-skill`，提供教材、目标和时间预算，例如「用仓库里的行列式案例，先诊断前置知识，我有 30 分钟」。详见[安装和使用手册](docs/USER-GUIDE.md)。
 
-## 演示两种学习基础
-```sh
-python scripts/als.py --db demo.sqlite3 plan demo-beginner determinants --target invertibility --minutes 60
-python scripts/als.py --db demo.sqlite3 plan demo-advanced determinants --target invertibility --minutes 60
-python scripts/als.py --db demo.sqlite3 plan demo-qm-beginner quantum-v1 --target stationary --minutes 90
-python scripts/als.py --db demo.sqlite3 plan demo-qm-advanced quantum-v1 --target stationary --minutes 90
-```
-量子案例含复数、微积分、线性算符到波函数和定态的跨学科依赖。[完整教学流程与测评](examples/quantum-mechanics/lesson.md)。图谱来源指向自编讲义的真实行号，不冒充商业教材摘录。
+## 教学案例
 
-## v0.2 改进
-- 证据 ID + 内容哈希双重去重，SQLite 写锁和唯一约束阻止并发重复加分；复习请使用新变式题。
-- 目标闭包内的已掌握到期知识直接纳入规划；前置复习通过后再推进后续。
-- 校验节点类型、文本、目标、来源位置、边、数值范围；`check` 检查图谱、事件、状态一致性。
-- SVG 交互知识图谱：依赖箭头、缩放、拖动、点击详情、颜色区分、点击设为目标。
-- 学习目标、时间预算、动态路线刷新；每5秒检查数据库变化，测评由 Skill 写入后联动展示。
-- PDF 两页真实文件端到端测试：文本、页码、SHA-256、来源持久化。
+先运行上面的 `demo`，然后用同一个目标和预算对比学习者。可在工作台直接切换，也可运行 `python scripts/als.py --db als-demo.sqlite3 plan <学习者> <课程> --target <目标> --minutes <预算>`。
 
-## 工作台
-顶部指定学习者、课程、目标、分钟预算；七个视图展示真实数据库快照。刷新不会生成或评分答题。复习中心显示当前课程全部已排期知识；规划器只处理目标及其前置闭包，不跨课程混排。
+| 案例 | 课程 / 目标 / 预算 | 前置基础不足 | 已有前置证据 |
+| --- | --- | --- | --- |
+| [线性代数：行列式](examples/linear-algebra/source.md) | `determinants` / `determinant` / 30 分钟 | `demo-beginner` 先补有理数运算 | `demo-advanced` 从二阶行列式开始 |
+| [量子力学：波函数与定态](examples/quantum-mechanics/lesson.md) | `quantum-v1` / `stationary` / 90 分钟 | `demo-qm-beginner` 先处理复数模平方等数学前置 | `demo-qm-advanced` 从波函数与概率开始 |
 
-![量子知识图谱（Demo）](assets/dashboard-quantum-graph.png)
+## 测试与验证
 
-[总览截图](assets/dashboard-overview.png) · [路径截图](assets/dashboard-path.png)
+- Windows / Python 3.14 本机回归测试 29 项通过，0 跳过。无头 Edge 浏览器验收也通过。
+- GitHub Actions 在 Ubuntu 和 Windows 上运行 Python 3.10、3.12 测试矩阵。当前 `main` 状态见上方徽章。
+- [验证范围与复现步骤](docs/VALIDATION.md)记录了测试内容。macOS 和真实 Codex 教学闭环尚未验证。
 
-## 数据迁移与边界
-首次打开 v0.1 数据库自动补建 evidence_keys 索引，保留旧记录与旧分数。升级前请备份 `.sqlite3` 文件。历史重复事件只报告 warning，**不会自动撤销已经虚高的掌握分**，避免破坏历史；要重新诊断时使用新的学习者ID。JSON 导出来自工作台或 CLI stdout，不提供任意 JSON 的反向导入。
+## 项目状态和技术限制
 
-去重是规范化题目+回答的确定性比较，不能识别语义改写；修改回答视为新证据，由 Skill 判断是否真为独立作答。评分仍由 Codex rubric 执行，不是自动理解题目的 Python 评分服务。掌握分与置信度是透明启发式，未经过教育标定。
+ALS v0.2 为面向本地单用户场景的 MVP。掌握度和置信度是启发式指标，尚未经过教育评估标定。开放题评分和语义抽取需要人工核验。PDF 只支持文字层，扫描件需要外部 OCR。证据去重覆盖规范化文本，语义改写与历史重复分值回算超出当前范围。复习采用简化调度，工作台仅供本机使用，跨课程档案聚合尚未实现。尚未验证真实学习效果。
 
-PDF 为文字层解析，无 OCR。数学验证目前是精确有理数二阶行列式；无通用 SymPy 验证或 C 代码执行。复习算法为简化 SM-2 启发式，非完整 SM-2/FSRS。单机单用户工具，不对外提供多人服务；图谱可交互查看，不支持编辑。
+后续优先补齐真实 Codex 教学闭环和 macOS 验收，扩充可追溯案例，并评估评分一致性和学习指标的有效性。[路线图](docs/ARCHITECTURE.md)
 
-[使用手册](docs/USER-GUIDE.md) · [架构与进度](docs/PLAN.md) · [算法](references/adaptive-algorithm.md) · [真实测试报告](docs/test-report.txt) · [浏览器验收](docs/browser-report.txt) · [展示材料](docs/presentation.md) · [发布说明](CHANGELOG.md)
+## 规范、许可与贡献
 
-## 官方依据与开源
-2026-12-01 核对 https://agentskills.io/specification 与 https://developers.openai.com/codex/skills/ （当前跳转 https://learn.chatgpt.com/docs/build-skills）。name 与目录一致，YAML frontmatter、渐进式 references、可选 agents/openai.yaml。MIT。GitHub 发布所需文件已备齐，尚未创建或推送远程仓库。
+项目参考 Agent Skills Specification 和 OpenAI Skills 官方开发规范，采用标准化 Skill 目录、YAML frontmatter、按需加载参考资料和模块化脚本。[Agent Skills Specification](https://agentskills.io/specification) · [OpenAI Skills 开发文档](https://learn.chatgpt.com/docs/build-skills)
+
+本项目采用 MIT License，欢迎提交问题、功能建议和 Pull Request。[MIT License](LICENSE) · [Issues](https://github.com/Lore-x723/adaptive-learning-skill/issues) · [Pull Requests](https://github.com/Lore-x723/adaptive-learning-skill/pulls) · [更新日志](CHANGELOG.md)

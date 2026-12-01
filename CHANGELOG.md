@@ -9,7 +9,7 @@
 - Quantum mechanics teaching case with mathematical prerequisites and synthetic profiles.
 - Real PDF fixture and page-provenance integration test; expanded regression/browser checks.
 
-Known limits: no Windows/human Codex acceptance claim; no retroactive recalculation of legacy duplicate scores; textual deduplication only; heuristic mastery and review model.
+Known limits: live end-to-end Codex tutoring and real-world learning outcomes remain unverified. Deduplication is textual, historical duplicate scores are retained, and mastery and review use heuristics. See the [validation scope](docs/VALIDATION.md).
 
 ## 0.1.0
 Initial local Skill, deterministic engine, determinant demo, SQLite persistence and dashboard.
