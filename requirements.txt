@@ -1,0 +1,2 @@
+# Optional PDF text extraction only; core and dashboard need no packages.
+pypdf>=5,<7

@@ -1,0 +1,150 @@
+{
+  "title": "波函数与薛定谔方程",
+  "nodes": [
+    {
+      "id": "complex",
+      "name": "复数与模平方",
+      "description": "z=a+ib，模平方 |z|²=a²+b²。波函数概率需要模平方而不是普通平方。",
+      "prerequisites": [],
+      "difficulty": 2,
+      "importance": 5,
+      "minutes": 6,
+      "objectives": [
+        "z=a+ib，模平方 |z|²=a²+b²。波函数概率需要模平方而不是普通平方。"
+      ],
+      "sources": [
+        {
+          "path": "examples/quantum-mechanics/source.md",
+          "line": 3,
+          "kind": "authored-demo"
+        }
+      ]
+    },
+    {
+      "id": "calculus",
+      "name": "微分与积分",
+      "description": "导数描述变化率，积分计算累积量。归一化要求在空间积分概率密度。",
+      "prerequisites": [],
+      "difficulty": 2,
+      "importance": 5,
+      "minutes": 8,
+      "objectives": [
+        "导数描述变化率，积分计算累积量。归一化要求在空间积分概率密度。"
+      ],
+      "sources": [
+        {
+          "path": "examples/quantum-mechanics/source.md",
+          "line": 5,
+          "kind": "authored-demo"
+        }
+      ]
+    },
+    {
+      "id": "linear",
+      "name": "线性空间与算符",
+      "description": "线性算符满足 A(af+bg)=aAf+bAg；导数是一个线性算符。",
+      "prerequisites": [],
+      "difficulty": 3,
+      "importance": 5,
+      "minutes": 8,
+      "objectives": [
+        "线性算符满足 A(af+bg)=aAf+bAg；导数是一个线性算符。"
+      ],
+      "sources": [
+        {
+          "path": "examples/quantum-mechanics/source.md",
+          "line": 7,
+          "kind": "authored-demo"
+        }
+      ]
+    },
+    {
+      "id": "wavefunction",
+      "name": "波函数与概率",
+      "description": "一维波函数 ψ(x,t) 的 |ψ|² 是概率密度；区间概率为 ∫|ψ|²dx，归一化积分为1。",
+      "prerequisites": [
+        "complex",
+        "calculus"
+      ],
+      "difficulty": 3,
+      "importance": 5,
+      "minutes": 12,
+      "objectives": [
+        "一维波函数 ψ(x,t) 的 |ψ|² 是概率密度；区间概率为 ∫|ψ|²dx，归一化积分为1。"
+      ],
+      "sources": [
+        {
+          "path": "examples/quantum-mechanics/source.md",
+          "line": 9,
+          "kind": "authored-demo"
+        }
+      ]
+    },
+    {
+      "id": "normalization",
+      "name": "归一化计算",
+      "description": "在区间 [0,L] 上常量波函数 A 的归一化条件为 |A|²L=1，故可取 A=1/√L；区间外为0。此示例仅用于归一化，不声称满足任意势场动力学。",
+      "prerequisites": [
+        "wavefunction"
+      ],
+      "difficulty": 3,
+      "importance": 5,
+      "minutes": 10,
+      "objectives": [
+        "在区间 [0,L] 上常量波函数 A 的归一化条件为 |A|²L=1，故可取 A=1/√L；区间外为0。此示例仅用于归一化，不声称满足任意势场动力学。"
+      ],
+      "sources": [
+        {
+          "path": "examples/quantum-mechanics/source.md",
+          "line": 11,
+          "kind": "authored-demo"
+        }
+      ]
+    },
+    {
+      "id": "schrodinger",
+      "name": "含时薛定谔方程",
+      "description": "非相对论一维单粒子满足 iℏ∂ψ/∂t=[-ℏ²/(2m)∂²/∂x²+V(x,t)]ψ。需要初始条件与边界条件；方程左边是时间导数。",
+      "prerequisites": [
+        "wavefunction",
+        "linear",
+        "calculus"
+      ],
+      "difficulty": 4,
+      "importance": 5,
+      "minutes": 15,
+      "objectives": [
+        "非相对论一维单粒子满足 iℏ∂ψ/∂t=[-ℏ²/(2m)∂²/∂x²+V(x,t)]ψ。需要初始条件与边界条件；方程左边是时间导数。"
+      ],
+      "sources": [
+        {
+          "path": "examples/quantum-mechanics/source.md",
+          "line": 13,
+          "kind": "authored-demo"
+        }
+      ]
+    },
+    {
+      "id": "stationary",
+      "name": "定态与能量本征值",
+      "description": "势能不随时间变化时，分离变量 ψ=φ(x)e^(-iEt/ℏ)，空间满足 Hφ=Eφ，定态概率密度不随时间变化。",
+      "prerequisites": [
+        "schrodinger",
+        "normalization"
+      ],
+      "difficulty": 4,
+      "importance": 5,
+      "minutes": 12,
+      "objectives": [
+        "势能不随时间变化时，分离变量 ψ=φ(x)e^(-iEt/ℏ)，空间满足 Hφ=Eφ，定态概率密度不随时间变化。"
+      ],
+      "sources": [
+        {
+          "path": "examples/quantum-mechanics/source.md",
+          "line": 15,
+          "kind": "authored-demo"
+        }
+      ]
+    }
+  ]
+}

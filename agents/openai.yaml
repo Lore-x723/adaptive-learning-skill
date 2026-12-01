@@ -1,0 +1,5 @@
+interface:
+  display_name: "ALS 自适应学习引擎"
+  short_description: "依据诊断证据安排前置补习、教学与复习"
+  brand_color: "#8066FF"
+  default_prompt: "使用 $adaptive-learning-skill 先诊断我的前置知识，再安排学习路径。"

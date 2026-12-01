@@ -1,0 +1,87 @@
+{
+  "title": "行列式 Demo",
+  "nodes": [
+    {
+      "id": "arithmetic",
+      "name": "有理数运算",
+      "description": "熟练进行乘法与减法",
+      "prerequisites": [],
+      "difficulty": 1,
+      "importance": 5,
+      "minutes": 5,
+      "objectives": [
+        "熟练进行乘法与减法"
+      ],
+      "sources": [
+        {
+          "path": "examples/linear-algebra/source.md",
+          "line": 3,
+          "kind": "authored-demo"
+        }
+      ]
+    },
+    {
+      "id": "matrix",
+      "name": "矩阵与索引",
+      "description": "识别矩阵行列与元素",
+      "prerequisites": [
+        "arithmetic"
+      ],
+      "difficulty": 2,
+      "importance": 5,
+      "minutes": 8,
+      "objectives": [
+        "识别矩阵行列与元素"
+      ],
+      "sources": [
+        {
+          "path": "examples/linear-algebra/source.md",
+          "line": 5,
+          "kind": "authored-demo"
+        }
+      ]
+    },
+    {
+      "id": "determinant",
+      "name": "二阶行列式",
+      "description": "计算 ad-bc 并解释行交换的影响",
+      "prerequisites": [
+        "matrix"
+      ],
+      "difficulty": 3,
+      "importance": 5,
+      "minutes": 12,
+      "objectives": [
+        "计算 ad-bc 并解释行交换的影响"
+      ],
+      "sources": [
+        {
+          "path": "examples/linear-algebra/source.md",
+          "line": 7,
+          "kind": "authored-demo"
+        }
+      ]
+    },
+    {
+      "id": "invertibility",
+      "name": "行列式与可逆性",
+      "description": "利用非零行列式判断可逆性",
+      "prerequisites": [
+        "determinant"
+      ],
+      "difficulty": 4,
+      "importance": 5,
+      "minutes": 10,
+      "objectives": [
+        "利用非零行列式判断可逆性"
+      ],
+      "sources": [
+        {
+          "path": "examples/linear-algebra/source.md",
+          "line": 9,
+          "kind": "authored-demo"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+test_budget (test_core.CoreTests.test_budget) ... ok
+test_cycle (test_core.CoreTests.test_cycle) ... ok
+test_different_paths (test_core.CoreTests.test_different_paths) ... ok
+test_exact_math (test_core.CoreTests.test_exact_math) ... ok
+test_export_real_state (test_core.CoreTests.test_export_real_state) ... ok
+test_hints (test_core.CoreTests.test_hints) ... ok
+test_invalid_evidence_atomic (test_core.CoreTests.test_invalid_evidence_atomic) ... ok
+test_prerequisites_first (test_core.CoreTests.test_prerequisites_first) ... ok
+test_repeated_correct_unlocks (test_core.CoreTests.test_repeated_correct_unlocks) ... ok
+test_restart (test_core.CoreTests.test_restart) ... ok
+test_review (test_core.CoreTests.test_review) ... ok
+test_sources (test_core.CoreTests.test_sources) ... ok
+test_unknown (test_core.CoreTests.test_unknown) ... ok
+test_wrong_lowers_mastery (test_core.CoreTests.test_wrong_lowers_mastery) ... ok
+test_goal_budget_and_bad_input (test_dashboard.DashboardTests.test_goal_budget_and_bad_input) ... 127.0.0.1 - - [01/Dec/2026 08:59:34] "GET /api/state?target=arithmetic&minutes=5 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 08:59:34] "GET /api/state?minutes=bad HTTP/1.1" 400 -
+127.0.0.1 - - [01/Dec/2026 08:59:34] "GET /api/state?minutes=-1 HTTP/1.1" 400 -
+127.0.0.1 - - [01/Dec/2026 08:59:34] "GET /api/state?target=missing HTTP/1.1" 400 -
+ok
+test_reads_live_database (test_dashboard.DashboardTests.test_reads_live_database) ... 127.0.0.1 - - [01/Dec/2026 08:59:35] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 08:59:35] "GET /api/state HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 08:59:35] "GET /api/state HTTP/1.1" 200 -
+ok
+test_pdf_pages_to_persistent_graph (test_pdf.PDFTests.test_pdf_pages_to_persistent_graph) ... ok
+test_concurrent_duplicate (test_v02.UpgradeTests.test_concurrent_duplicate) ... ok
+test_due_mastered (test_v02.UpgradeTests.test_due_mastered) ... ok
+test_due_prerequisite_blocks_descendant (test_v02.UpgradeTests.test_due_prerequisite_blocks_descendant) ... ok
+test_duplicate_after_restart (test_v02.UpgradeTests.test_duplicate_after_restart) ... ok
+test_duplicate_content (test_v02.UpgradeTests.test_duplicate_content) ... ok
+test_duplicate_scope_isolated (test_v02.UpgradeTests.test_duplicate_scope_isolated) ... ok
+test_graph_bad_inputs (test_v02.UpgradeTests.test_graph_bad_inputs) ... ok
+test_id_conflict (test_v02.UpgradeTests.test_id_conflict) ... ok
+test_integrity (test_v02.UpgradeTests.test_integrity) ... ok
+test_integrity_mismatch (test_v02.UpgradeTests.test_integrity_mismatch) ... ok
+test_legacy_migration (test_v02.UpgradeTests.test_legacy_migration) ... ok
+test_quantum_paths_and_sources (test_v02.UpgradeTests.test_quantum_paths_and_sources) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 1.654s
+
+OK

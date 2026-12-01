@@ -1,0 +1,12 @@
+{
+  "node": "determinant",
+  "score": 0,
+  "hints": 0,
+  "error": "misconception",
+  "question": "计算 [[1,2],[3,4]] 的行列式。",
+  "answer": "10",
+  "feedback": "你使用了 ad+bc；行列式应为 ad-bc=-2。",
+  "kind": "calculation",
+  "minutes": 3,
+  "evidence_id": "example-session01-q1"
+}
